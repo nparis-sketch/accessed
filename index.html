@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Access Pending</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #050505;
+    }
+
+    body {
+      font-family: 'Press Start 2P', system-ui, sans-serif;
+      color: #f3f3f3;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+        radial-gradient(circle at center, rgba(255,255,255,0.035), rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.72)),
+        #050505;
+      background-size: 24px 24px, 24px 24px, cover, auto;
+      overflow: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      opacity: 0.28;
+    }
+
+    #app {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      width: 100%;
+      padding: 28px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      opacity: 1;
+      transform: translateX(0);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .screen.is-transitioning {
+      opacity: 0;
+      transform: translateX(-22px);
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin-top: 8vh;
+    }
+
+    .topline {
+      font-size: 10px;
+      line-height: 1.9;
+      letter-spacing: 0.08em;
+      color: #8f8f8f;
+      margin-bottom: 28px;
+    }
+
+    .symbol {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      margin-bottom: 34px;
+      border: 3px solid #f3f3f3;
+      box-shadow: 0 0 18px rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.26);
+    }
+
+    .sq {
+      position: absolute;
+      background: #f3f3f3;
+    }
+
+    .a { left: 8px; top: 8px; width: 18px; height: 18px; }
+    .b { right: 8px; top: 8px; width: 18px; height: 18px; }
+    .c { left: 8px; bottom: 8px; width: 18px; height: 18px; }
+    .d { left: 34px; top: 18px; width: 10px; height: 10px; }
+    .e { left: 50px; top: 34px; width: 12px; height: 12px; }
+    .f { left: 24px; top: 50px; width: 12px; height: 12px; }
+    .g { right: 18px; bottom: 20px; width: 10px; height: 10px; }
+    .h { left: 46px; bottom: 10px; width: 18px; height: 18px; }
+    .i { right: 34px; top: 50px; width: 10px; height: 10px; }
+
+    .prompt {
+      font-size: 24px;
+      line-height: 1.95;
+      max-width: 760px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.08);
+    }
+
+    .subprompt {
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 2.1;
+      color: #cccccc;
+      max-width: 760px;
+    }
+
+    .project-title {
+      margin: 0 0 24px;
+      font-size: 30px;
+      line-height: 1.6;
+    }
+
+    .project-text {
+      margin: 0;
+      max-width: 760px;
+      font-size: 13px;
+      line-height: 2.2;
+      color: #d2d2d2;
+    }
+
+    .project-footer {
+      margin-top: 18px;
+    }
+
+    .nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .arrow {
+      border: 0;
+      background: transparent;
+      color: #f3f3f3;
+      font-family: inherit;
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 0;
+      text-shadow: 0 0 14px rgba(255,255,255,0.2);
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .arrow:hover {
+      color: #9fe870;
+      transform: translateX(4px);
+    }
+
+    .arrow:focus-visible {
+      outline: 2px solid #9fe870;
+      outline-offset: 10px;
+    }
+
+    .spiral-field {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spiral-core {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      transform: rotate(45deg);
+      box-shadow: 0 0 16px rgba(255,255,255,0.08);
+    }
+
+    .spiral-text {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center;
+      font-size: 9px;
+      line-height: 1;
+      color: #d8d8d8;
+      white-space: nowrap;
+      text-shadow: 0 0 10px rgba(255,255,255,0.06);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    @media (max-width: 640px) {
+      .content {
+        margin-top: 6vh;
+      }
+
+      .prompt {
+        font-size: 16px;
+        line-height: 2.05;
+      }
+
+      .subprompt,
+      .project-text {
+        font-size: 11px;
+      }
+
+      .project-title {
+        font-size: 22px;
+      }
+
+      .spiral-text {
+        font-size: 7px;
+      }
+
+      .symbol {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 28px;
+      }
+
+      .a, .b, .c { width: 14px; height: 14px; }
+      .a { left: 7px; top: 7px; }
+      .b { right: 7px; top: 7px; }
+      .c { left: 7px; bottom: 7px; }
+      .d { left: 27px; top: 14px; width: 8px; height: 8px; }
+      .e { left: 40px; top: 27px; width: 10px; height: 10px; }
+      .f { left: 18px; top: 40px; width: 10px; height: 10px; }
+      .g { right: 14px; bottom: 14px; width: 8px; height: 8px; }
+      .h { left: 38px; bottom: 8px; width: 14px; height: 14px; }
+      .i { right: 26px; top: 40px; width: 8px; height: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const steps = [
+      {
+        topline: "ACCESS POINT DETECTED",
+        prompt: "What did this code physically prompt you to do?",
+        subprompt: "Did you reach for your phone? Lift your arm?"
+      },
+      {
+        topline: "SCAN RESPONSE LOG",
+        prompt: "Did you look at the collage first, or try to get through it?"
+      },
+      {
+        topline: "SPATIAL SHIFT REGISTERED",
+        prompt: "How did the QR code change how you navigated through Hillyer?"
+      },
+      {
+        topline: "ACCESS EXPECTATION",
+        prompt: "What did you expect to receive?"
+      },
+      {
+        topline: "SYMBOL RECOGNITION",
+        prompt: "When did you learn what this symbol means?"
+      },
+      {
+        topline: "PROJECT INFO",
+        title: "Access Pending",
+        body: "This project uses QR codes in collage to question how symbols of access shape movement, expectation, and the experience of space.",
+        footer: "Inspired by Roopa Vasudevan’s Slow Response (2021–present).",
+        isProjectInfo: true
+      }
+    ];
+
+    let stepIndex = 0;
+    let isTransitioning = false;
+
+    const app = document.getElementById('app');
+
+    function createSymbol() {
+      return `
+        <div class="symbol" aria-hidden="true">
+          <span class="sq a"></span>
+          <span class="sq b"></span>
+          <span class="sq c"></span>
+          <span class="sq d"></span>
+          <span class="sq e"></span>
+          <span class="sq f"></span>
+          <span class="sq g"></span>
+          <span class="sq h"></span>
+          <span class="sq i"></span>
+        </div>
+      `;
+    }
+
+    function getSpiralFragments() {
+      return steps
+        .slice(0, stepIndex + 1)
+        .map(step => step.isProjectInfo ? step.title : step.prompt)
+        .filter(Boolean);
+    }
+
+    function createSpiralField() {
+      const fragments = getSpiralFragments();
+      const items = fragments.map((fragment, index) => {
+        const angle = index * 0.95;
+        const radius = 18 + index * 20;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius * 0.72;
+        const rotation = angle * 57.2958 + 90;
+        const opacity = Math.min(0.1 + index * 0.08, 0.42);
+
+        return `<span class="spiral-text" style="transform: translate(${x}px, ${y}px) rotate(${rotation}deg); opacity: ${opacity};">${escapeHtml(fragment)}</span>`;
+      }).join('');
+
+      return `
+        <div class="spiral-field" aria-hidden="true">
+          <div class="spiral-core"></div>
+          ${items}
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function render() {
+      const step = steps[stepIndex];
+      const isLastStep = stepIndex === steps.length - 1;
+
+      app.innerHTML = `
+        <main class="screen${isTransitioning ? ' is-transitioning' : ''}">
+          ${createSpiralField()}
+          <div class="content">
+            <div class="topline">${escapeHtml(step.topline)}</div>
+            ${step.isProjectInfo ? '' : createSymbol()}
+            ${step.isProjectInfo ? `
+              <h1 class="project-title">${escapeHtml(step.title)}</h1>
+              <p class="project-text">${escapeHtml(step.body)}</p>
+              <p class="project-text project-footer">${escapeHtml(step.footer)}</p>
+            ` : `
+              <div class="prompt">${escapeHtml(step.prompt)}</div>
+              ${step.subprompt ? `<div class="subprompt">${escapeHtml(step.subprompt)}</div>` : ''}
+            `}
+          </div>
+          <div class="nav">
+            ${isLastStep ? '' : '<button class="arrow" id="nextButton" aria-label="Next screen">→</button>'}
+          </div>
+        </main>
+      `;
+
+      const nextButton = document.getElementById('nextButton');
+      if (nextButton) {
+        nextButton.addEventListener('click', nextStep);
+      }
+    }
+
+    function nextStep() {
+      if (isTransitioning || stepIndex >= steps.length - 1) return;
+      isTransitioning = true;
+      render();
+
+      window.setTimeout(() => {
+        stepIndex += 1;
+        isTransitioning = false;
+        render();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }, 220);
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        nextStep();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
